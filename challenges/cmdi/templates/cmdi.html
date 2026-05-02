@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Command Injection — VulnForge{% endblock %}
+{% block content %}
+<div class="challenge-header">
+  <h1>Command Injection</h1>
+  <span class="diff diff-medium">medium</span>
+</div>
+<p class="lead">Make the server run a shell command of your choice via a "ping" feature.</p>
+
+<div class="actions">
+  <a href="{{ url_for('lesson', challenge_id='cmdi') }}">Read the lesson →</a>
+  <a href="{{ url_for('index') }}" class="muted">All challenges</a>
+</div>
+
+<div class="split">
+  <section class="panel vuln">
+    <h2>Vulnerable ping <span class="tag bad">shell=True</span></h2>
+    <form method="post" action="{{ url_for('cmdi.vuln') }}">
+      <label>Host</label>
+      <input name="host" type="text" autocomplete="off" placeholder="127.0.0.1">
+      <button type="submit">Ping (vulnerable)</button>
+    </form>
+    {% if mode == 'vuln' %}
+      <label>Command executed</label>
+      <pre>{{ cmd }}</pre>
+      <label>Output</label>
+      <pre>{{ output }}</pre>
+    {% endif %}
+  </section>
+
+  <section class="panel safe">
+    <h2>Patched ping <span class="tag good">argv list + allowlist</span></h2>
+    <form method="post" action="{{ url_for('cmdi.safe') }}">
+      <label>Host</label>
+      <input name="host" type="text" autocomplete="off" placeholder="127.0.0.1">
+      <button type="submit" class="ghost">Ping (safe)</button>
+    </form>
+    {% if mode == 'safe' %}
+      {% if error %}<div class="alert bad">{{ error }}</div>{% endif %}
+      {% if cmd %}<label>Command executed</label><pre>{{ cmd }}</pre>{% endif %}
+      {% if output %}<label>Output</label><pre>{{ output }}</pre>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<div class="hints">
+  <details><summary>Hint 1 — nudge</summary>
+    <p>The server runs your input through a shell. What characters does a shell treat specially?</p>
+  </details>
+  <details><summary>Hint 2 — direction</summary>
+    <p>Try chaining a second command with <code>;</code>, <code>&amp;&amp;</code>, or <code>|</code>. The first command runs <code>ping</code>; the second runs whatever you want.</p>
+  </details>
+  <details><summary>Hint 3 — payloads</summary>
+    <p><code>127.0.0.1; whoami</code> &nbsp; — runs <code>ping</code>, then <code>whoami</code>.<br>
+       <code>127.0.0.1 | id</code> &nbsp; — pipes ping's output into <code>id</code>.<br>
+       <code>$(uname -a)</code> &nbsp; — command substitution runs <em>before</em> ping even sees it.<br>
+       Now try the same payloads against the safe endpoint and observe the difference.</p>
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}VulnForge — Challenges{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Hands-on vulnerability lab</h1>
+  <p>Each challenge has a <b>vulnerable</b> endpoint and a <b>patched</b> one side-by-side. Exploit the first, then read the diff to understand the fix.</p>
+</section>
+
+<div class="grid">
+  {% for c in challenges %}
+  <a class="card" href="{{ c.url }}">
+    <span class="diff diff-{{ c.difficulty }}">{{ c.difficulty }}</span>
+    <h3>{{ c.title }}</h3>
+    <p>{{ c.subtitle }}</p>
+    <span class="link">Open challenge →</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+Welcome to the VulnForge notes directory.
+
+This file is the intended target of the path-traversal challenge's
+file reader. Try requesting other names from the form to see what
+happens — and what *shouldn't* happen.

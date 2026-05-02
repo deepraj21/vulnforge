@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Path Traversal — VulnForge{% endblock %}
+{% block content %}
+<div class="challenge-header">
+  <h1>Path Traversal</h1>
+  <span class="diff diff-medium">medium</span>
+</div>
+<p class="lead">A "notes viewer" reads files from a directory. Get it to read a file outside that directory.</p>
+
+<div class="actions">
+  <a href="{{ url_for('lesson', challenge_id='pathtraversal') }}">Read the lesson →</a>
+  <a href="{{ url_for('index') }}" class="muted">All challenges</a>
+</div>
+
+<h3 style="margin-top:24px;">Files in the notes directory</h3>
+<ul class="list">
+  {% for f in files %}<li><code>{{ f }}</code></li>{% endfor %}
+</ul>
+
+<div class="split">
+  <section class="panel vuln">
+    <h2>Vulnerable reader <span class="tag bad">no path validation</span></h2>
+    <form method="get" action="{{ url_for('pathtraversal.vuln') }}">
+      <label>File name</label>
+      <input name="name" type="text" autocomplete="off" value="welcome.txt">
+      <button type="submit">Read (vulnerable)</button>
+    </form>
+    {% if mode == 'vuln' %}
+      {% if requested %}<label>Requested</label><pre>{{ requested }}</pre>{% endif %}
+      {% if resolved  %}<label>Resolved on disk</label><pre>{{ resolved }}</pre>{% endif %}
+      {% if content   %}<label>Content</label><pre>{{ content }}</pre>{% endif %}
+      {% if error     %}<div class="alert bad">{{ error }}</div>{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="panel safe">
+    <h2>Patched reader <span class="tag good">resolved + bounded</span></h2>
+    <form method="get" action="{{ url_for('pathtraversal.safe') }}">
+      <label>File name</label>
+      <input name="name" type="text" autocomplete="off" value="welcome.txt">
+      <button type="submit" class="ghost">Read (safe)</button>
+    </form>
+    {% if mode == 'safe' %}
+      {% if requested %}<label>Requested</label><pre>{{ requested }}</pre>{% endif %}
+      {% if resolved  %}<label>Resolved on disk</label><pre>{{ resolved }}</pre>{% endif %}
+      {% if content   %}<label>Content</label><pre>{{ content }}</pre>{% endif %}
+      {% if error     %}<div class="alert bad">{{ error }}</div>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<div class="hints">
+  <details><summary>Hint 1 — nudge</summary>
+    <p>The server joins your input onto a base directory. Filesystems have a special segment that means "go up one level".</p>
+  </details>
+  <details><summary>Hint 2 — direction</summary>
+    <p>Try <code>../</code> repeatedly to climb out of the notes directory, then name a known file.</p>
+  </details>
+  <details><summary>Hint 3 — payloads</summary>
+    <p><code>../app.py</code> &nbsp; — leak the application source.<br>
+       <code>../instance/vulnforge.db</code> &nbsp; — read the SQLite database directly.<br>
+       <code>/etc/hosts</code> &nbsp; — absolute paths also escape the base.<br>
+       The safe endpoint resolves the path and rejects anything outside the allowed directory.</p>
+  </details>
+</div>
+{% endblock %}

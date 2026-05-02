@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}IDOR — VulnForge{% endblock %}
+{% block content %}
+<div class="challenge-header">
+  <h1>Insecure Direct Object Reference</h1>
+  <span class="diff diff-easy">easy</span>
+</div>
+<p class="lead">You're logged in as <b>{{ username }}</b> (id={{ user_id }}). Read another user's private notes.</p>
+
+<div class="actions">
+  <a href="{{ url_for('lesson', challenge_id='idor') }}">Read the lesson →</a>
+  <a href="{{ url_for('index') }}" class="muted">All challenges</a>
+</div>
+
+<h3 style="margin-top:24px;">Your notes</h3>
+<ul class="list">
+  {% for n in my_notes %}
+    <li><b>#{{ n.id }} {{ n.title }}</b> — {{ n.body }}</li>
+  {% else %}
+    <li class="muted">You have no notes.</li>
+  {% endfor %}
+</ul>
+
+<div class="split">
+  <section class="panel vuln">
+    <h2>Vulnerable viewer <span class="tag bad">no ownership check</span></h2>
+    <form method="get" action="" id="vform">
+      <label>Note id to view</label>
+      <input id="vid" type="number" min="1" value="2">
+      <button type="button" onclick="window.location='{{ url_for('idor.vuln', note_id=0) | replace('/0','/') }}'+document.getElementById('vid').value">View (vulnerable)</button>
+    </form>
+    <p class="muted" style="font-size:13px;">URL pattern: <code>/idor/note/vuln/&lt;id&gt;</code></p>
+    {% if mode == 'vuln' %}
+      {% if viewed %}
+        <div class="alert warn">Read note belonging to <b>{{ viewed.username }}</b> (owner_id={{ viewed.owner_id }}) — server did not verify the requester.</div>
+        <h4>#{{ viewed.id }} {{ viewed.title }}</h4>
+        <pre>{{ viewed.body }}</pre>
+      {% endif %}
+      {% if error %}<div class="alert bad">{{ error }}</div>{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="panel safe">
+    <h2>Patched viewer <span class="tag good">ownership enforced</span></h2>
+    <form method="get" action="" id="sform">
+      <label>Note id to view</label>
+      <input id="sid" type="number" min="1" value="3">
+      <button type="button" class="ghost" onclick="window.location='{{ url_for('idor.safe', note_id=0) | replace('/0','/') }}'+document.getElementById('sid').value">View (safe)</button>
+    </form>
+    <p class="muted" style="font-size:13px;">URL pattern: <code>/idor/note/safe/&lt;id&gt;</code></p>
+    {% if mode == 'safe' %}
+      {% if viewed %}
+        <div class="alert ok">Read your own note successfully.</div>
+        <h4>#{{ viewed.id }} {{ viewed.title }}</h4>
+        <pre>{{ viewed.body }}</pre>
+      {% endif %}
+      {% if error %}<div class="alert bad">{{ error }}</div>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<div class="hints">
+  <details><summary>Hint 1 — nudge</summary>
+    <p>Note ids are sequential integers. Your notes start at id 1. What happens if you ask for id 2 or 3?</p>
+  </details>
+  <details><summary>Hint 2 — direction</summary>
+    <p>Visit <code>/idor/note/vuln/3</code> directly. The server returns the note even though it isn't yours. Now try the same id on the safe endpoint.</p>
+  </details>
+  <details><summary>Hint 3 — what to look for</summary>
+    <p>Note id 3 is the admin's TODO and contains a hardcoded API key — exactly the kind of leak IDOR causes in real apps.</p>
+  </details>
+</div>
+{% endblock %}

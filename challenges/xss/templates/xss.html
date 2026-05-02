@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Stored XSS — VulnForge{% endblock %}
+{% block content %}
+<div class="challenge-header">
+  <h1>Stored XSS</h1>
+  <span class="diff diff-easy">easy</span>
+</div>
+<p class="lead">Post a comment whose payload runs JavaScript in every visitor's browser.</p>
+
+<div class="actions">
+  <a href="{{ url_for('lesson', challenge_id='xss') }}">Read the lesson →</a>
+  <a href="{{ url_for('index') }}" class="muted">All challenges</a>
+</div>
+
+<div class="split">
+  <section class="panel vuln">
+    <h2>Vulnerable comment wall <span class="tag bad">renders raw HTML</span></h2>
+    <form method="post" action="{{ url_for('xss.vuln') }}">
+      <label>Name</label>
+      <input name="author" type="text" autocomplete="off" placeholder="anon">
+      <label>Comment</label>
+      <textarea name="body" placeholder="&lt;script&gt;alert(1)&lt;/script&gt;"></textarea>
+      <button type="submit">Post (vulnerable)</button>
+    </form>
+    {% if mode == 'vuln' %}
+    <h3 style="margin-top:18px;">Comments</h3>
+    <ul class="list">
+      {% for c in comments %}
+        {# VULNERABLE: `| safe` disables Jinja's auto-escaping. #}
+        <li><b>{{ c.author }}</b> — {{ c.body | safe }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section class="panel safe">
+    <h2>Patched comment wall <span class="tag good">auto-escaped</span></h2>
+    <form method="post" action="{{ url_for('xss.safe') }}">
+      <label>Name</label>
+      <input name="author" type="text" autocomplete="off" placeholder="anon">
+      <label>Comment</label>
+      <textarea name="body" placeholder="hello world"></textarea>
+      <button type="submit" class="ghost">Post (safe)</button>
+    </form>
+    {% if mode == 'safe' %}
+    <h3 style="margin-top:18px;">Comments</h3>
+    <ul class="list">
+      {% for c in comments %}
+        {# SAFE: default Jinja escaping turns `<script>` into `&lt;script&gt;`. #}
+        <li><b>{{ c.author }}</b> — {{ c.body }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+<div class="hints">
+  <details><summary>Hint 1 — nudge</summary>
+    <p>Comments are rendered as HTML on the vulnerable side. What HTML tag executes code?</p>
+  </details>
+  <details><summary>Hint 2 — direction</summary>
+    <p>Try <code>&lt;script&gt;...&lt;/script&gt;</code>. If the page CSP blocks inline scripts, fall back to event handlers like <code>&lt;img src=x onerror=...&gt;</code>.</p>
+  </details>
+  <details><summary>Hint 3 — payload</summary>
+    <p><code>&lt;img src=x onerror="alert('xss-by-'+document.cookie)"&gt;</code> — the broken image fires <code>onerror</code>, which runs your JS in the page's origin.</p>
+  </details>
+</div>
+{% endblock %}

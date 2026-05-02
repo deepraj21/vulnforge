@@ -1,0 +1,17 @@
+.venv
+venv
+env
+.git
+.gitignore
+.claude
+.vscode
+.idea
+__pycache__
+*.pyc
+*.pyo
+.DS_Store
+instance
+*.log
+.pytest_cache
+.mypy_cache
+.ruff_cache

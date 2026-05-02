@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection — VulnForge{% endblock %}
+{% block content %}
+<div class="challenge-header">
+  <h1>SQL Injection</h1>
+  <span class="diff diff-easy">easy</span>
+</div>
+<p class="lead">Bypass the login form and authenticate without knowing a real password.</p>
+
+<div class="actions">
+  <a href="{{ url_for('lesson', challenge_id='sqli') }}">Read the lesson →</a>
+  <a href="{{ url_for('index') }}" class="muted">All challenges</a>
+</div>
+
+<div class="split">
+  <section class="panel vuln">
+    <h2>Vulnerable login <span class="tag bad">no sanitization</span></h2>
+    <form method="post" action="{{ url_for('sqli.vuln') }}">
+      <label>Username</label>
+      <input name="username" type="text" autocomplete="off" placeholder="alice">
+      <label>Password</label>
+      <input name="password" type="text" autocomplete="off" placeholder="try ' OR 1=1 --">
+      <button type="submit">Log in (vulnerable)</button>
+    </form>
+    {% if mode == 'vuln' %}
+      {% if success %}<div class="alert ok">{{ success }}</div>{% endif %}
+      {% if error   %}<div class="alert bad">{{ error }}</div>{% endif %}
+      {% if query   %}<label>Query that ran on the server</label><pre>{{ query }}</pre>{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="panel safe">
+    <h2>Patched login <span class="tag good">parameterized</span></h2>
+    <form method="post" action="{{ url_for('sqli.safe') }}">
+      <label>Username</label>
+      <input name="username" type="text" autocomplete="off" placeholder="alice">
+      <label>Password</label>
+      <input name="password" type="text" autocomplete="off" placeholder="rabbit123">
+      <button type="submit" class="ghost">Log in (safe)</button>
+    </form>
+    {% if mode == 'safe' %}
+      {% if success %}<div class="alert ok">{{ success }}</div>{% endif %}
+      {% if error   %}<div class="alert bad">{{ error }}</div>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<div class="hints">
+  <details><summary>Hint 1 — nudge</summary>
+    <p>The vulnerable code builds the SQL by string-concatenating the username and password fields. Can you make the <code>WHERE</code> clause always evaluate to true?</p>
+  </details>
+  <details><summary>Hint 2 — direction</summary>
+    <p>Close the username string with a quote, add an <code>OR</code> condition that's always true, and comment out the rest of the query.</p>
+  </details>
+  <details><summary>Hint 3 — payload</summary>
+    <p>Username: <code>' OR 1=1 --</code> &nbsp; Password: anything. The query becomes <code>... WHERE username = '' OR 1=1 --' AND password = '...'</code> and authenticates as the first row in the table.</p>
+  </details>
+</div>
+{% endblock %}
